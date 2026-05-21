@@ -1,0 +1,23 @@
+[
+  {
+    "instance_id": "jni-rs__jni-rs__713",
+    "task_title": "Port jni::objects to bind_java_type macro (PR #713)",
+    "problem_statement": "All java.lang / java.util object bindings in jni (except JObject, JObjectArray, and JPrimitiveArray) must be generated with the public bind_java_type! macro instead of hand-written JNI glue. This removes large amounts of boilerplate in src/objects/ and dogfoods the macro for downstream authors. Two user-visible API changes must be applied consistently: (1) Type::cast_local takes env as the first argument, i.e. cast_local(env, obj), matching env-first conventions; (2) JList::get returns Result<JObject> rather than Result<Option<JObject>> — JNI null elements are ordinary JObject values checked with is_null(), not Option::None. Port every affected type under src/objects/ using bind_java_type! (see golden JList/JMap as templates), update env.rs call sites, and align tests. tests/test_generated_aliases.rs must pass (macro-generated as_collection and From into JCollection for JList/JSet). Updated tests/jlist.rs must pass with the new cast_local order and non-Option get return type. Preserve existing list/map behavior for non-null elements. Mention breaking API changes in CHANGELOG.md.",
+    "problem_statement_variant": "jni-rs still hand-rolls JNI bindings for Java collection and lang types. Replace that boilerplate with bind_java_type!, put env first on cast_local, and stop wrapping JList::get in Option — use JObject plus is_null() instead. New generated-alias tests and the jlist integration tests should pass when done.",
+    "hints": "Upstream PR #713. Base commit e931f39 already has bind_java_type! in jni-macros; golden is cb60b8e. Work in flat repo layout (src/, tests/, jni-macros/) not the later crates/ workspace. Template: src/objects/jlist.rs on golden. Excluded types: JObject, JObjectArray, JPrimitiveArray. Integration tests need --features invocation and a JVM (java-locator). P2P subset: tests/jmap.rs, jni-macros/tests/native_methods.rs.",
+    "repo": "jni-rs/jni-rs",
+    "repo_path_or_url": "https://github.com/jni-rs/jni-rs",
+    "FAIL_TO_PASS": "tests/test_generated_aliases.rs,tests/jlist.rs",
+    "PASS_TO_PASS": "tests/jmap.rs,jni-macros/tests/native_methods.rs",
+    "language": "rust",
+    "docker_file": ".helix/Dockerfile.helix",
+    "run_script": ".helix/run-tests-eval.sh",
+    "task_type": "refactor",
+    "task_category": "jni-bindings",
+    "repo_category": "library",
+    "version": "0.21.1",
+    "container_mem": "8g",
+    "container_memswap": "8g",
+    "container_network_needed": "false"
+  }
+]

@@ -1,0 +1,10 @@
+{
+  "test_validation_mode": "subset",
+  "validation_test_files": [
+    "tests/jmap.rs",
+    "jni-macros/tests/native_methods.rs",
+    "tests/jlist.rs"
+  ],
+  "validation_test_file_count": 3,
+  "validation_tests_executed": 0
+}

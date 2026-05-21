@@ -1,0 +1,13 @@
+.git
+.github
+.helix/Dockerfile.helix
+docs
+example
+test_profile
+windows-bindings
+target
+**/target
+CHANGELOG.md
+CODE_OF_CONDUCT.md
+CONTRIBUTING.md
+clippy.toml
