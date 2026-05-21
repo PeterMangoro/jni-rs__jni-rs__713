@@ -1,0 +1,28 @@
+# Slim image; JRE only (invocation tests need a JVM, not a full JDK toolchain).
+FROM rust:1.88-slim-bookworm
+
+WORKDIR /app
+
+ENV CARGO_INCREMENTAL=0 \
+    CARGO_NET_GIT_FETCH_WITH_CLI=true \
+    RUSTFLAGS="-C debuginfo=0"
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    git \
+    openjdk-17-jre-headless \
+    && rm -rf /var/lib/apt/lists/* \
+    && git config --global --unset-all http.https://github.com/.extraheader || true
+
+# Copy only what the Helix signal subset needs (see .dockerignore).
+COPY Cargo.toml LICENSE-APACHE LICENSE-MIT README.md signal.json ./
+COPY benches/api_calls.rs ./benches/api_calls.rs
+COPY src ./src
+COPY tests ./tests
+COPY jni-macros ./jni-macros
+COPY javac ./javac
+COPY .helix/run-tests-eval.sh /usr/local/bin/helix-run-tests-eval.sh
+
+RUN chmod 755 /usr/local/bin/helix-run-tests-eval.sh
+
+CMD ["/usr/local/bin/helix-run-tests-eval.sh"]
